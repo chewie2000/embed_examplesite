@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import ContentTree from './ContentTree';
+import FolderExplorerHelp from './FolderExplorerHelp';
 import { useDashboardChrome } from '@/lib/dashboard-context';
 
 /**
@@ -70,14 +71,17 @@ export default function FolderExplorerSidebar() {
               Selecting a workbook sends its URL ID to the app&apos;s server, which signs an
               embed URL for that user. The host app loads that URL in the iframe.
             </p>
-            <a
-              href="https://help.sigmacomputing.com/reference/list-accessible-inodes"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-block font-medium text-brand-600 hover:text-brand-700 hover:underline"
-            >
-              List member files API <span aria-hidden="true">↗</span>
-            </a>
+            <div className="flex items-center gap-2">
+              <a
+                href="https://help.sigmacomputing.com/reference/list-accessible-inodes"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-brand-600 hover:text-brand-700 hover:underline"
+              >
+                List member files API <span aria-hidden="true">↗</span>
+              </a>
+              <FolderExplorerHelp />
+            </div>
           </div>
         </section>
       </div>
