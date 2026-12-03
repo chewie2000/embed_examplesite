@@ -5,7 +5,7 @@ import { useId, useRef } from 'react';
 const DISCOVERY = [
   { owner: 'Host app', label: 'Request the folder tree', endpoint: 'GET /api/sigma/tree' },
   { owner: 'Sigma REST API', label: 'List member files', endpoint: 'GET /v2/members/{memberId}/files' },
-  { owner: 'Host app', label: 'Build and display the tree', detail: 'Accessible files in the configured workspace' },
+  { owner: 'Host app', label: 'Display the files', detail: 'Tree rows or Library tiles' },
 ];
 
 const EMBEDDING = [
@@ -90,6 +90,7 @@ export default function FolderExplorerHelp() {
               The browser requests the tree from this site. The app server looks up the signed-in user&apos;s
               Sigma member ID, then calls Sigma&apos;s REST API for the files that member can access.
               The app filters those files to the configured workspace and builds the tree.
+              Tree and Library display the same result and use the same route to open a workbook.
             </p>
           </section>
 

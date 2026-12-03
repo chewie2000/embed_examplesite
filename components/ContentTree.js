@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 
 // ── Type → icon + colour ─────────────────────────────────────────────────────
-function TypeIcon({ type, open }) {
+export function TypeIcon({ type, open }) {
   const cls = 'w-4 h-4 shrink-0';
   switch (type) {
     case 'folder':
@@ -44,7 +44,7 @@ function TypeIcon({ type, open }) {
   }
 }
 
-const TYPE_LABEL = {
+export const TYPE_LABEL = {
   'data-model': 'data model',
   workbook: 'workbook',
   report: 'report',
@@ -154,8 +154,10 @@ function TreeNode({ node, depth, compact, selectedUrlId, selectedBookmarkId, onS
  * @param {function} [onSelectBookmark] Called with the clicked bookmark node ({ urlId, bookmarkId, name }).
  * @param {number}  [refreshSignal]   Bump this to force a refetch (e.g. after a bookmark is created/deleted).
  * @param {string}  [org]             Which Sigma org to read the tree from: 'legacy', or 'default' for the app's main org.
+ * @param {function} [renderAlternate] Renders a second view from the same loaded response.
+ * @param {boolean} [showAlternate]   Show the alternate view while keeping the tree's expansion state.
  */
-export default function ContentTree({ compact = false, selectedUrlId, selectedBookmarkId, onSelectWorkbook, onSelectBookmark, refreshSignal, org = 'legacy' }) {
+export default function ContentTree({ compact = false, selectedUrlId, selectedBookmarkId, onSelectWorkbook, onSelectBookmark, refreshSignal, org = 'legacy', renderAlternate, showAlternate = false }) {
   const [state, setState] = useState({ status: 'loading' });
 
   const load = useCallback(async () => {
@@ -264,27 +266,30 @@ export default function ContentTree({ compact = false, selectedUrlId, selectedBo
           </div>
         </div>
       ) : (
-        <div className={compact ? 'overflow-auto' : 'flex-1 overflow-auto p-2'}>
-          <ul>
-            {/* Single collapsible root — rolls the whole tree up/down from the
-                workspace itself, in addition to each sub-folder's own toggle. */}
-            <TreeNode
-              key="__root__"
-              node={{
-                key: '__root__',
-                name: data.workspace,
-                type: 'folder',
-                children: data.tree,
-              }}
-              depth={0}
-              compact={compact}
-              selectedUrlId={selectedUrlId}
-              selectedBookmarkId={selectedBookmarkId}
-              onSelectWorkbook={onSelectWorkbook}
-              onSelectBookmark={onSelectBookmark}
-            />
-          </ul>
-        </div>
+        <>
+          <div hidden={showAlternate} className={compact ? 'overflow-auto' : 'flex-1 overflow-auto p-2'}>
+            <ul>
+              {/* Single collapsible root — rolls the whole tree up/down from the
+                  workspace itself, in addition to each sub-folder's own toggle. */}
+              <TreeNode
+                key="__root__"
+                node={{
+                  key: '__root__',
+                  name: data.workspace,
+                  type: 'folder',
+                  children: data.tree,
+                }}
+                depth={0}
+                compact={compact}
+                selectedUrlId={selectedUrlId}
+                selectedBookmarkId={selectedBookmarkId}
+                onSelectWorkbook={onSelectWorkbook}
+                onSelectBookmark={onSelectBookmark}
+              />
+            </ul>
+          </div>
+          {showAlternate && renderAlternate?.(data)}
+        </>
       )}
     </div>
   );

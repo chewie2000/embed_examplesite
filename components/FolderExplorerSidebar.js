@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import ContentLibrary from './ContentLibrary';
 import ContentTree from './ContentTree';
 import FolderExplorerHelp from './FolderExplorerHelp';
 import { useDashboardChrome } from '@/lib/dashboard-context';
@@ -14,11 +16,15 @@ export default function FolderExplorerSidebar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { treeRefreshSignal } = useDashboardChrome();
+  const [view, setView] = useState('Tree');
+  const [folderKeys, setFolderKeys] = useState([]);
 
   const base = '/dashboard/folder-explorer/browse/';
   const isBrowseView = pathname.startsWith(base);
   const browseUrlId = isBrowseView ? pathname.split(base)[1] : undefined;
   const browseBookmarkId = searchParams.get('bookmark') || undefined;
+  const selectedUrlId = isBrowseView && !browseBookmarkId ? browseUrlId : undefined;
+  const selectedBookmarkId = isBrowseView ? browseBookmarkId : undefined;
 
   // Carry the menu/Assistant switches across selections so they stay put
   // while browsing.
@@ -45,15 +51,43 @@ export default function FolderExplorerSidebar() {
       <h2 className="shrink-0 mb-1 px-3 text-[10px] font-semibold text-ink-secondary uppercase tracking-widest">
         Folder Explorer
       </h2>
+      <div role="group" aria-label="Navigation view" className="mx-3 mt-1 flex shrink-0 gap-1 rounded-lg border border-black/[0.06] bg-black/[0.03] p-1">
+        {['Tree', 'Library'].map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={view === option}
+            onClick={() => setView(option)}
+            className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 ${
+              view === option ? 'bg-white text-brand-700 shadow-sm' : 'text-ink-secondary hover:text-ink-primary'
+            }`}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
       <div className="flex-1 min-h-0 overflow-y-auto px-1 pb-3">
         <ContentTree
           compact
           org="default"
-          selectedUrlId={isBrowseView && !browseBookmarkId ? browseUrlId : undefined}
-          selectedBookmarkId={isBrowseView ? browseBookmarkId : undefined}
+          selectedUrlId={selectedUrlId}
+          selectedBookmarkId={selectedBookmarkId}
           onSelectWorkbook={handleSelectWorkbook}
           onSelectBookmark={handleSelectBookmark}
           refreshSignal={treeRefreshSignal}
+          showAlternate={view === 'Library'}
+          renderAlternate={({ tree, workspace }) => (
+            <ContentLibrary
+              tree={tree}
+              workspace={workspace}
+              folderKeys={folderKeys}
+              onFolderChange={setFolderKeys}
+              selectedUrlId={selectedUrlId}
+              selectedBookmarkId={selectedBookmarkId}
+              onSelectWorkbook={handleSelectWorkbook}
+              onSelectBookmark={handleSelectBookmark}
+            />
+          )}
         />
 
         <section aria-labelledby="folder-explorer-help" className="mx-2 mt-3 rounded-lg border border-black/[0.06] bg-black/[0.02] p-3">
