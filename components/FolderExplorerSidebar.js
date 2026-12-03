@@ -17,7 +17,7 @@ export default function FolderExplorerSidebar() {
   const searchParams = useSearchParams();
   const { treeRefreshSignal } = useDashboardChrome();
   const [view, setView] = useState('Tree');
-  const [folderKeys, setFolderKeys] = useState([]);
+  const [libraryPath, setLibraryPath] = useState([]);
 
   const base = '/dashboard/folder-explorer/browse/';
   const isBrowseView = pathname.startsWith(base);
@@ -80,8 +80,8 @@ export default function FolderExplorerSidebar() {
             <ContentLibrary
               tree={tree}
               workspace={workspace}
-              folderKeys={folderKeys}
-              onFolderChange={setFolderKeys}
+              libraryPath={libraryPath}
+              onPathChange={setLibraryPath}
               selectedUrlId={selectedUrlId}
               selectedBookmarkId={selectedBookmarkId}
               onSelectWorkbook={handleSelectWorkbook}
