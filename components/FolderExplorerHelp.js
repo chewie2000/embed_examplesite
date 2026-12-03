@@ -3,31 +3,44 @@
 import { useId, useRef } from 'react';
 
 const DISCOVERY = [
-  { label: 'Host app requests the tree', detail: 'GET /api/sigma/tree' },
-  { label: 'App server lists member files', detail: 'GET /v2/members/{memberId}/files' },
-  { label: 'Host app renders the tree', detail: 'Accessible files in the configured workspace' },
+  { owner: 'Host app', label: 'Request the folder tree', endpoint: 'GET /api/sigma/tree' },
+  { owner: 'Sigma REST API', label: 'List member files', endpoint: 'GET /v2/members/{memberId}/files' },
+  { owner: 'Host app', label: 'Build and display the tree', detail: 'Accessible files in the configured workspace' },
 ];
 
 const EMBEDDING = [
-  { label: 'User selects a workbook', detail: 'The host route contains its URL ID' },
-  { label: 'App server signs the embed URL', detail: 'GET /api/sigma/jwt?urlId=…' },
-  { label: 'Sigma loads the workbook', detail: 'The iframe opens as the embed user' },
+  { owner: 'Host app', label: 'Select a workbook', detail: 'The app opens a route with the workbook’s URL ID' },
+  { owner: 'Host app', label: 'Sign the embed URL', endpoint: 'GET /api/sigma/jwt?urlId=…' },
+  { owner: 'Sigma embed', label: 'Load the workbook', detail: 'Sigma applies the embed user’s permissions' },
 ];
 
 function NavigationFlow({ steps }) {
   return (
     <ol role="list" className="grid gap-6 sm:grid-cols-3">
-      {steps.map(({ label, detail }, index) => (
-        <li key={label} className="relative min-w-0 rounded-lg border border-brand-500/15 bg-brand-50 p-3">
-          <p className="text-sm font-semibold text-ink-primary">{label}</p>
-          <p className="mt-1 break-words text-xs leading-relaxed text-ink-secondary">{detail}</p>
-          {index < steps.length - 1 && (
-            <span aria-hidden="true" className="absolute left-1/2 top-full flex h-6 w-6 -translate-x-1/2 rotate-90 items-center justify-center text-brand-600 sm:left-full sm:top-1/2 sm:translate-x-0 sm:-translate-y-1/2 sm:rotate-0">
-              →
-            </span>
-          )}
-        </li>
-      ))}
+      {steps.map(({ owner, label, endpoint, detail }, index) => {
+        const hostApp = owner === 'Host app';
+        const cardStyle = hostApp ? 'border-brand-500/25 bg-brand-50' : 'border-teal-300 bg-teal-50';
+        const ownerStyle = hostApp ? 'text-brand-700' : 'text-teal-900';
+
+        return (
+          <li key={label} className={`relative min-w-0 rounded-lg border p-3 ${cardStyle}`}>
+            <p className={`text-xs font-semibold ${ownerStyle}`}>{owner}{hostApp && endpoint ? ' endpoint' : ''}</p>
+            <p className="mt-1 text-sm font-semibold text-ink-primary">{label}</p>
+            {endpoint ? (
+              <code className="mt-1.5 block w-fit max-w-full break-words rounded bg-white/80 px-1.5 py-1 text-[11px] leading-snug text-ink-primary">
+                {endpoint}
+              </code>
+            ) : (
+              <p className="mt-1 text-xs leading-relaxed text-slate-700">{detail}</p>
+            )}
+            {index < steps.length - 1 && (
+              <span aria-hidden="true" className="absolute left-1/2 top-full flex h-6 w-6 -translate-x-1/2 rotate-90 items-center justify-center text-slate-500 sm:left-full sm:top-1/2 sm:translate-x-0 sm:-translate-y-1/2 sm:rotate-0">
+                →
+              </span>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -74,9 +87,9 @@ export default function FolderExplorerHelp() {
             <h3 className="text-base font-semibold">Find workbooks</h3>
             <NavigationFlow steps={DISCOVERY} />
             <p className="text-sm leading-relaxed text-ink-secondary">
-              The server resolves the signed-in user&apos;s Sigma member ID from their embed email.
-              It calls Sigma&apos;s REST API to list that member&apos;s files, filters them to the configured
-              workspace, and uses the folder paths to build the tree.
+              The browser requests the tree from this site. The app server looks up the signed-in user&apos;s
+              Sigma member ID, then calls Sigma&apos;s REST API for the files that member can access.
+              The app filters those files to the configured workspace and builds the tree.
             </p>
           </section>
 
@@ -84,9 +97,9 @@ export default function FolderExplorerHelp() {
             <h3 className="text-base font-semibold">Open a workbook</h3>
             <NavigationFlow steps={EMBEDDING} />
             <p className="text-sm leading-relaxed text-ink-secondary">
-              Clicking a workbook opens a route in the host app using the workbook&apos;s URL ID from the
-              file list. The server builds the embed URL and signs a JWT for the same embed user.
-              The browser sets the iframe&apos;s source to that URL, and Sigma applies the user&apos;s permissions.
+              The app sends the selected workbook&apos;s URL ID to its own server. The server builds the
+              embed URL and signs a JWT for the same embed user. The browser loads that URL in the iframe,
+              where Sigma serves the workbook.
             </p>
           </section>
         </div>
