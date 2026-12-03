@@ -2,12 +2,11 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import ContentTree from './ContentTree';
-import InfoButton from './InfoButton';
 import { useDashboardChrome } from '@/lib/dashboard-context';
 
 /**
- * Folder Explorer's left panel — just the Content Browser tree, read from the
- * default org (org=''), with none of Legacy's example switcher.
+ * Folder Explorer's left panel shows the default org's content tree and
+ * explains how the host app opens workbooks from it.
  */
 export default function FolderExplorerSidebar() {
   const router = useRouter();
@@ -41,37 +40,46 @@ export default function FolderExplorerSidebar() {
   };
 
   return (
-    <aside className="w-64 shrink-0 border-r border-black/[0.06] bg-white flex flex-col">
-      <div className="flex-1 min-h-0 flex flex-col pt-3">
-        <div className="flex items-center gap-1.5 mb-1 px-3">
-          <p className="text-[10px] font-semibold text-ink-secondary uppercase tracking-widest">
-            Folder Explorer
-          </p>
-          <InfoButton title="Live content discovery via the Sigma REST API">
-            This tree isn&apos;t hardcoded — it&apos;s fetched live from Sigma&apos;s REST API
-            (<code className="text-brand-600">GET /v2/members/&#123;memberId&#125;/files</code>),
-            scoped to the EMBED workspace and to exactly what this logged-in embed user can access.
+    <aside className="w-64 lg:w-80 shrink-0 border-r border-black/[0.06] bg-white flex flex-col pt-3">
+      <h2 className="shrink-0 mb-1 px-3 text-[10px] font-semibold text-ink-secondary uppercase tracking-widest">
+        Folder Explorer
+      </h2>
+      <div className="flex-1 min-h-0 overflow-y-auto px-1 pb-3">
+        <ContentTree
+          compact
+          org="default"
+          selectedUrlId={isBrowseView && !browseBookmarkId ? browseUrlId : undefined}
+          selectedBookmarkId={isBrowseView ? browseBookmarkId : undefined}
+          onSelectWorkbook={handleSelectWorkbook}
+          onSelectBookmark={handleSelectBookmark}
+          refreshSignal={treeRefreshSignal}
+        />
+
+        <section aria-labelledby="folder-explorer-help" className="mx-2 mt-3 rounded-lg border border-black/[0.06] bg-black/[0.02] p-3">
+          <h3 id="folder-explorer-help" className="mb-2 text-sm font-semibold text-ink-primary">
+            How it works
+          </h3>
+          <div className="space-y-2 text-xs leading-relaxed text-ink-secondary">
+            <p>
+              <strong className="font-semibold text-ink-primary">Find workbooks.</strong>{' '}
+              The app calls Sigma&apos;s List member files API for the signed-in embed user
+              and shows their accessible folders and workbooks in the configured workspace.
+            </p>
+            <p>
+              <strong className="font-semibold text-ink-primary">Open a workbook.</strong>{' '}
+              Selecting a workbook sends its URL ID to the app&apos;s server, which signs an
+              embed URL for that user. The host app loads that URL in the iframe.
+            </p>
             <a
               href="https://help.sigmacomputing.com/reference/list-accessible-inodes"
               target="_blank"
               rel="noreferrer"
-              className="mt-2 flex items-center gap-1 text-brand-600 hover:text-brand-700 font-medium"
+              className="inline-block font-medium text-brand-600 hover:text-brand-700 hover:underline"
             >
-              Sigma docs: List member files (API reference) ↗
+              List member files API <span aria-hidden="true">↗</span>
             </a>
-          </InfoButton>
-        </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-1 pb-2">
-          <ContentTree
-            compact
-            org="default"
-            selectedUrlId={isBrowseView && !browseBookmarkId ? browseUrlId : undefined}
-            selectedBookmarkId={isBrowseView ? browseBookmarkId : undefined}
-            onSelectWorkbook={handleSelectWorkbook}
-            onSelectBookmark={handleSelectBookmark}
-            refreshSignal={treeRefreshSignal}
-          />
-        </div>
+          </div>
+        </section>
       </div>
     </aside>
   );
